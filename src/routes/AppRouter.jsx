@@ -5,6 +5,7 @@ import LoginPage from "../pages/LoginPage";
 import DashboardPage from "../pages/DashboardPage";
 import PropTypes from "prop-types";
 import MyPets from "../pages/MyPets";
+import Temperature from "../pages/Temperature";
 import DashboardLayout from "../pages/DashboardLayout";
 import Settings from "../pages/Settings";
 import Reports from "../pages/Reports";
@@ -50,6 +51,7 @@ export default function AppRouter() {
           <Route path="/smart_door" element={<Door />} />
           <Route path="/ball_launcher" element={<Ball />} />
           <Route path="/water_dispenser" element={<Agua />} />
+          <Route path="/temperature_sensor" element={<Temperature />} />
         
         </Route>
       </Routes>

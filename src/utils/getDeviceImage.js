@@ -3,6 +3,8 @@ import Rewards from "../assets/reward.png";
 import Water from "../assets/dispenser.png";
 import Door from "../assets/door.png";
 import BallLauncher from "../assets/ball.png";
+import Temperature from "../assets/temperature-sensor.png";
+import Activity from "../assets/cctv-camera.png";
 
 export const getDeviceImage = (type) => {
   const images = {
@@ -11,8 +13,8 @@ export const getDeviceImage = (type) => {
     reward_dispenser: Rewards,
     smart_door: Door,
     ball_launcher: BallLauncher,
-    // activity_monitor: Activity,
-    // temperature_sensor: Temperature,
+    activity_monitor: Activity,
+    temperature_sensor: Temperature,
     // pet_communication: Communication,
   };
 
