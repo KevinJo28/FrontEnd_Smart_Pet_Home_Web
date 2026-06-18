@@ -5,6 +5,7 @@ import Door from "../assets/door.png";
 import BallLauncher from "../assets/ball.png";
 import Temperature from "../assets/temperature-sensor.png";
 import Activity from "../assets/cctv-camera.png";
+import Communication from "../assets/microfono-de-estudio.png";
 
 export const getDeviceImage = (type) => {
   const images = {
@@ -15,8 +16,10 @@ export const getDeviceImage = (type) => {
     ball_launcher: BallLauncher,
     activity_monitor: Activity,
     temperature_sensor: Temperature,
-    // pet_communication: Communication,
+    pet_communicator: Communication,
   };
 
   return images[type];
 };
+
+

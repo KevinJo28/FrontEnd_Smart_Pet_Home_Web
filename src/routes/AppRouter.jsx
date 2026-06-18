@@ -14,6 +14,7 @@ import AddDevices from "../pages/AddDevices";
 import Door from "../pages/Door";
 import Ball from "../pages/Ball";
 import Agua from "../pages/Agua";
+import Communication from "../pages/Communication";
 
 function PrivateRoute({ children }) {
   const { user } = useAuth();
@@ -52,6 +53,7 @@ export default function AppRouter() {
           <Route path="/ball_launcher" element={<Ball />} />
           <Route path="/water_dispenser" element={<Agua />} />
           <Route path="/temperature_sensor" element={<Temperature />} />
+          <Route path="/pet_communicator" element={<Communication />} />
         
         </Route>
       </Routes>
