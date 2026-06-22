@@ -4,6 +4,9 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { getDevices } from "../api/apiGetDevices";
 import { getDeviceImage } from "../utils/getDeviceImage";
+import { FaRegEdit } from "react-icons/fa";
+import { deleteDevice } from "../api/apiDeleteUser";
+import { updateDevice } from "../api/apiUpdateDevice";
 
 // const DEVICES = [
 //   {
@@ -33,14 +36,14 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [devices, setDevices] = useState([]);
+  const [editingDevice, setEditingDevice] = useState(null);
+  const [form, setForm] = useState({
+    device_code: "",
+    device_name: "",
+    device_type: "",
+  });
 
   const STATS = [
-    {
-      icon: "🐶",
-      label: "Mascotas",
-      value: "2",
-      color: "#2E86AB",
-    },
     {
       icon: "💻",
       label: "Dispositivos",
@@ -48,6 +51,18 @@ export default function DashboardPage() {
       color: "#4FC3F7",
     },
   ];
+    const handleDelete = async (deviceId) => {
+    try {
+      await deleteDevice(deviceId);
+
+      setDevices((prev) =>
+        prev.filter((device) => device.id !== deviceId)
+      );
+
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   useEffect(() => {
   const loadDevices = async () => {
@@ -62,6 +77,30 @@ export default function DashboardPage() {
   loadDevices();
 }, []);
 console.log(devices)
+const openEdit = (device) => {
+  setEditingDevice(device);
+
+  setForm({
+    device_code: device.device_code,
+    device_name: device.device_name,
+    device_type: device.device_type,
+  });
+};
+
+const handleUpdate = async () => {
+  try {
+    const updated = await updateDevice(editingDevice.id, form);
+
+    console.log("Actualizado:", updated);
+
+    setEditingDevice(null);
+    location.reload();
+
+    // aquí refrescas lista si tienes fetchDevices()
+  } catch (error) {
+    console.error(error);
+  }
+};
 
   return (
     <div className={styles.root}>
@@ -128,6 +167,8 @@ console.log(devices)
         ) : (
         <div className={styles.petsGrid}>
           {devices.map((device) => (
+            <>
+            
             <div key={device.id} className={styles.petCard}>
               <div className={styles.petEmoji}>
                 <img
@@ -159,29 +200,62 @@ console.log(devices)
                 onClick={() => navigate(`/${device.device_type}`)}
               >
                 Ver dispositivo →
+                
               </button>
+              
+              <button className={styles.delete} onClick={()=>{handleDelete(device.id)}}>X</button>
+              <div className={styles.edit} onClick={()=>{openEdit(device)}}><FaRegEdit /></div>
+              
+
             </div>
+
+            
+            </>
+            
           ))}
+          {editingDevice && (
+              <div className="modal-overlay">
+                <div className="modal">
+                  <h2>Editar dispositivo</h2>
+
+                  <input
+                    placeholder="Code"
+                    value={form.device_code}
+                    onChange={(e) =>
+                      setForm({ ...form, device_code: e.target.value })
+                    }
+                  />
+
+                  <input
+                    placeholder="Name"
+                    value={form.device_name}
+                    onChange={(e) =>
+                      setForm({ ...form, device_name: e.target.value })
+                    }
+                  />
+
+                  <input
+                    placeholder="Type"
+                    value={form.device_type}
+                    onChange={(e) =>
+                      setForm({ ...form, device_type: e.target.value })
+                    }
+                  />
+
+                  <div className="buttons">
+                    <button onClick={handleUpdate}>Guardar</button>
+                    <button onClick={() => setEditingDevice(null)}>
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
         </div>
       )}
         </section>
 
-        {/* Quick actions */}
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Acciones rápidas</h2>
-          <div className={styles.actionsGrid}>
-            {[
-              { icon: "", label: "Registrar comida" },
-              { icon: "", label: "Editar mascotas" },
-              { icon: "", label: "Registrar comida" },
-            ].map((a) => (
-              <button key={a.label} className={styles.actionCard}>
-                <span className={styles.actionIcon}>{a.icon}</span>
-                <span className={styles.actionLabel}>{a.label}</span>
-              </button>
-            ))}
-          </div>
-        </section>
+        
       </main>
     </div>
   );

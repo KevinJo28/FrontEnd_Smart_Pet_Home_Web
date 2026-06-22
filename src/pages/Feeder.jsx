@@ -1,32 +1,114 @@
-import { useState } from "react";
+import { useEffect, useState, useRef  } from "react";
 import styles from "../styles/Feeder.module.css";
+import { sendCommand } from "../api/apiRewards";
+import mqtt from "mqtt";
+import { getFeederConfig } from "../utils/getFeederConfig";
+import { CreateConfigFeeder } from "../utils/createFeederConfig";
 
 export default function FeederPage() {
   const [cantidadComida, setCantidadComida] = useState("");
-  const [fecha, setFecha] = useState("");
-  const [hora, setHora] = useState("");
+  const [open_time, setOpen_time] = useState();
+  const [weight, setweight] = useState(0);
+  const IP = import.meta.env.VITE_IP;
+  const clientRef = useRef(null);
+  const [modoDispensado, setModoDispensado] = useState("full");
 
-  const alimentarAhora = () => {
-    alert("Alimentando mascota...");
+  useEffect(() => {
+      const loadConfig = async () => {
+        try {
+          const data = await getFeederConfig();
+  
+          if (!data) return;
+  
+          setOpen_time(data.open_time || "");
+  
+        } catch {
+          console.log("No existe configuración todavía");
+        }
+      };
+  
+      loadConfig();
+    }, []);
+  
+  const alimentarAhora = async () => {
+      await sendCommand(
+        "Feeder",
+         modoDispensado === "full" ? "dispense_Food" : "dispense_Refill",
+      );
+     
   };
 
-  const guardarCantidad = () => {
+    useEffect(() => {
+
+    clientRef.current = mqtt.connect(
+      `ws://${IP}:9001`
+    );
+
+    clientRef.current.on(
+      "connect",
+      () => {
+        console.log("MQTT conectado");
+
+        clientRef.current.subscribe(
+          "pet/weight/event"
+        );
+      }
+    );
+
+    clientRef.current.on(
+      "message",
+      (topic, message) => {
+
+        const data = JSON.parse(
+          message.toString()
+        );
+
+        setweight(data.weight);
+      }
+    );
+
+    return () => {
+      clientRef.current?.end();
+    };
+
+  }, []);
+
+    const guardarCantidad = () => {
+
     if (!cantidadComida || cantidadComida <= 0) {
       alert("Ingrese una cantidad válida");
       return;
     }
 
-    alert(`Cantidad configurada: ${cantidadComida} g`);
+    clientRef.current.publish(
+      "pet/Feeder/command",
+      JSON.stringify({
+        action: "set_weight",
+        weight: Number(cantidadComida)
+      })
+    );
+
+    alert(
+      `Cantidad configurada: ${cantidadComida} g`
+    );
   };
 
-  const guardarHorario = () => {
-    if (!fecha || !hora) {
-      alert("Debe seleccionar fecha y hora");
+  const guardarHorario = async () => {
+    if (!open_time) {
+      alert("Debe seleccionar hora");
       return;
     }
+    let topic = modoDispensado === "full" ? "open" : "open_Refill"
 
-    alert(`Horario guardado: ${fecha} a las ${hora}`);
-  };
+    await CreateConfigFeeder({
+        open_time,
+        topic
+        
+      });
+    };
+ 
+
+  
 
   return (
     <div className={styles.feederContainer}>
@@ -40,6 +122,40 @@ export default function FeederPage() {
         <button className={styles.mainButton} onClick={alimentarAhora}>
           Alimentar Ahora
         </button>
+
+        <div className={styles.switchGroup}>
+          <span className={modoDispensado === "full" ? styles.activeLabel : styles.inactiveLabel}>
+            Dispensar todo
+          </span>
+
+          <label className={styles.switch}>
+            <input
+              type="checkbox"
+              checked={modoDispensado === "refill"}
+              onChange={(e) => setModoDispensado(e.target.checked ? "refill" : "full")}
+            />
+            <span className={styles.slider}></span>
+          </label>
+
+          <span className={modoDispensado === "refill" ? styles.activeLabel : styles.inactiveLabel}>
+            Rellenar
+          </span>
+        </div>
+
+        <div className={styles.weightCard}>
+          <h2>Peso en el plato</h2>
+
+          <div className={styles.weightContainer}>
+            <div
+              className={styles.weightBox}
+              style={{ backgroundColor: status.color }}
+            >
+              {weight} g
+            </div>
+
+            <p className={styles.weightStatus}>{status.text}</p>
+          </div>
+        </div>
       </section>
 
       <section className={styles.card}>
@@ -67,20 +183,11 @@ export default function FeederPage() {
 
         <div className={styles.scheduleGrid}>
           <div className={styles.formGroup}>
-            <label>Fecha</label>
-            <input
-              type="date"
-              value={fecha}
-              onChange={(e) => setFecha(e.target.value)}
-            />
-          </div>
-
-          <div className={styles.formGroup}>
             <label>Hora</label>
             <input
               type="time"
-              value={hora}
-              onChange={(e) => setHora(e.target.value)}
+              value={open_time}
+              onChange={(e) => setOpen_time(e.target.value)}
             />
           </div>
         </div>

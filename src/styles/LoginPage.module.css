@@ -179,7 +179,10 @@
   font-size: 0.8rem;
   color: #9E9E9E;
 }
-
+.hint:hover {
+  cursor: pointer;
+  color: #000000;
+}
 /* Paw prints */
 .paws {
   position: fixed;

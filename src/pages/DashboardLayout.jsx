@@ -28,7 +28,6 @@ export default function DashboardLayout() {
               <nav className={styles.nav}>
                 {[
                     { icon: "🏠", label: "Inicio",       path: "/dashboard" },
-                    { icon: "🐾", label: "Mis mascotas", path: "/mascotas"  },
                     { icon: "📊", label: "Reportes",     path: "/reportes"  },
                     { icon: "⚙️", label: "Ajustes",      path: "/ajustes"   },
                     ].map((item) => (

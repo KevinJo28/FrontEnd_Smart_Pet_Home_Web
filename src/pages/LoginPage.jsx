@@ -97,11 +97,8 @@ export default function LoginPage() {
               <> Log in</>
             )}
           </button>
+          <p className={styles.hint} onClick={()=>{navigate("/register");}}>Register</p>
         </form>
-
-        <p className={styles.hint}>
-          Demo: <strong>kevinabarca1224@gmail.com</strong> ----- <strong>123</strong>
-        </p>
       </div>
 
       {/* Paw prints decoration */}
