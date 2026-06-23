@@ -17,6 +17,7 @@ import Agua from "../pages/Agua";
 import Communication from "../pages/Communication";
 import Feeder from "../pages/Feeder";
 import RegisterPage from "../pages/RegisterPage";
+import Forgot from "../pages/forgot";
 
 function PrivateRoute({ children }) {
   const { user } = useAuth();
@@ -61,6 +62,7 @@ export default function AppRouter() {
 
         </Route>
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot" element={<Forgot />} />
       </Routes>
     </BrowserRouter>
   );

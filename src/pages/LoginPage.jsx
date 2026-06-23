@@ -97,6 +97,7 @@ export default function LoginPage() {
               <> Log in</>
             )}
           </button>
+          <p className={styles.hint} onClick={()=>{navigate("/forgot");}}>Olvide la contraseña</p>
           <p className={styles.hint} onClick={()=>{navigate("/register");}}>Register</p>
         </form>
       </div>
